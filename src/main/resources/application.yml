@@ -1,0 +1,52 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: apigateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: userservice
+              uri: lb://userservice
+              predicates:
+                - Path=/api/users/**   # Routes /api/users/** to User Service
+
+            - id: orderservice
+              uri: lb://orderservice
+              predicates:
+                - Path=/api/orders/**  # Routes /api/orders/** to Order Service
+
+            - id: productservice
+              uri: lb://productservice
+              predicates:
+                - Path=/api/products/**  # Routes /api/products/** to Product Service
+
+          discovery:
+            locator:
+              enabled: true             # Enabled automatic service discovery
+              lower-case-service-id: true  # Converts service names to lowercase for consistency
+
+  datasource:
+    url: jdbc:mariadb://localhost:3306/userservicedb
+    username: root
+    password: root
+    driver-class-name: org.mariadb.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  registry-fetch-interval-seconds: 5               # fetch registry frequently for dev
+  initial-instance-info-replication-interval-seconds: 5
+  heartbeat-interval-in-seconds: 5
+  instance:
+    prefer-ip-address: true
